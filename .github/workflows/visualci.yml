@@ -1,0 +1,36 @@
+name: VisualCI
+# Case study fork: renders WeasyPrint's samples and DocSpring's library designs, and
+# sends the PDFs to VisualCI for page-by-page review.
+on: [push, pull_request]
+
+jobs:
+  documents:
+    runs-on: ubuntu-24.04
+    env:
+      VISUALCI_TOKEN: ${{ secrets.VISUALCI_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install HarfBuzz-Subset
+        run: sudo apt-get update -y && sudo apt-get install -y libharfbuzz-subset0
+      - name: Install WeasyPrint from this commit
+        run: python -m pip install --upgrade pip setuptools && python -m pip install .
+      - name: Render documents
+        id: render
+        run: visualci/render.sh visualci-out
+      - uses: DocSpring/visualci/clients/github-action@v0.2.24
+        if: always() && env.VISUALCI_TOKEN != ''
+        with:
+          token: ${{ secrets.VISUALCI_TOKEN }}
+          upload: visualci-out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: documents
+          path: visualci-out
+          retention-days: 14
