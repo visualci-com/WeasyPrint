@@ -1,7 +1,10 @@
 name: VisualCI
 # Case study fork: renders WeasyPrint's samples and DocSpring's library designs, and
 # sends the PDFs to VisualCI for page-by-page review.
-on: [push, pull_request]
+on:
+  push:
+    branches: [main, 'replay/*-base', visualci-setup]
+  pull_request:
 
 jobs:
   documents:
