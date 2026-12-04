@@ -6,18 +6,17 @@ Liquid in LiquidSandbox, `HTMLBoxes.clean`, `Pictures` and `ShrinkToFit.prepare`
 with ironpress stubbed out. That's the same setup as `spec/pdf_integration/page_design_library_spec.rb`, on a local test
 database with the fixtures only.
 
-Each `<design>/` folder holds:
+Each `<design>/` folder holds `data.html`, the design with `data.json`, and `data-long.html`, the design with
+`data-long.json` (long values, many rows, empty optional values), which runs most designs onto several pages. Every
+picture (logos, QR codes, barcodes, charts) is a `data:` URL in the HTML, just as ironpress receives it.
 
-- `data.html`: the design with `data.json`. `data-long.html`: the design with `data-long.json` (long values, many rows,
-  empty optional values), which runs most designs onto several pages.
-- `fonts/`: the font files the render uses, with their licences (OFL or Apache), loaded by `@font-face` with
-  relative `url("fonts/...")`. ironpress registers these files by name (`src: local("ds-roboto-bold")`), and those rules
-  have been rewritten to point at the files. Rules for typefaces the render doesn't use were dropped (the compiler
-  registers every typed signature face). Liberation Sans and Serif, which ironpress has built in and the CSS names as
-  the fallback, get `@font-face` rules of their own. They're the copies in the repo's `fonts/`.
-- `assets/`: the design's uploaded images. The HTML doesn't load them: every picture (logos, QR codes, barcodes,
-  charts) is already a `data:` URL in the HTML, just as ironpress receives it.
-- `shrink-boxes.json`: see "Text that shrinks to fit" below.
+The fonts are shared, in `fonts/` next to the design folders, with their licences (OFL or Apache), and loaded by
+`@font-face` with relative `url("../fonts/...")`. ironpress registers these files by name
+(`src: local("ds-roboto-bold")`), and those rules have been rewritten to point at the files. Rules for typefaces the
+render doesn't use were dropped (the compiler registers every typed signature face). Liberation Sans and Serif, which
+ironpress has built in and the CSS names as the fallback, get `@font-face` rules of their own.
+
+The designs are MIT licensed (`LICENSE`, DocSpring, Inc.). The fonts keep their own licences.
 
 Run `weasyprint data.html out.pdf` in a design's folder. Add `--pdf-forms` for 07, 14 and 16, so their form fields
 stay fillable, as they do in ironpress's PDFs. The expected ironpress output is in the repo:
@@ -32,8 +31,7 @@ three. ironpress doesn't do this itself: `ironpress-render` finds each box's siz
 renders the box's content alone on a page the size of the box, bisects between the smallest size and the starting
 size, and keeps the largest size that fits on one page. In this HTML those boxes keep their **starting** size (the
 `font-size` on `div[data-ds-shrink]`, with every size inside written in `em`). With long text they overflow, or get
-clipped by `overflow: hidden`, where DocSpring's PDF would shrink them. `shrink-boxes.json` gives each box's `min`,
-`base`, `width` and `height` (pt), in document order, if you want to fit them in WeasyPrint the same way.
+clipped by `overflow: hidden`, where DocSpring's PDF would shrink them. The boxes' minimum sizes aren't included here.
 
 ## CSS the documents rely on
 
