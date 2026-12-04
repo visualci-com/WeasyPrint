@@ -18,7 +18,7 @@ render() { # name, dir, args...
   local name=$1 dir=$2; shift 2
   if ! (cd "$dir" && python -m weasyprint "$@" 2> "$out/errors/$name.log"); then
     failures=$((failures + 1))
-    grep -E '^[A-Za-z]+(Error|Exception)' "$out/errors/$name.log" | tail -1 > "$out/errors/$name.txt"
+    { echo "$name failed to render:"; grep -E '^[A-Za-z]+(Error|Exception)' "$out/errors/$name.log" | tail -1; } > "$out/errors/$name.txt"
     echo "::error::$name failed: $(cat "$out/errors/$name.txt")"
   fi
   rm -f "$out/errors/$name.log"
