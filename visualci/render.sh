@@ -7,6 +7,7 @@
 # error, so a crash shows up in the review as a missing PDF plus a new text snapshot.
 set -u
 out=${1:?output dir}
+mkdir -p "$out" && out=$(cd "$out" && pwd)
 here=$(cd "$(dirname "$0")" && pwd)
 samples_commit=6dc675b05a5cba59576dfaa8881ea6ccdccb13cc
 export SOURCE_DATE_EPOCH=${SOURCE_DATE_EPOCH:-1700000000}  # fontTools stamps font subsets with the time otherwise
